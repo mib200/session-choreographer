@@ -32,8 +32,8 @@ Two flows: **transfer** (wrap up) and **restore** (resume). Pick the flow that m
 ## How the auto-restore pairs with TRANSFER
 
 1. User says "wrap up" → TRANSFER flow → writes `llms/context/session-summary.md` + `llms/context/.pending-restore`, instructs user to type `/clear`.
-2. User types `/clear` → SessionStart hook (matcher `clear`) reads sentinel + summary → injects summary into new session → deletes sentinel (atomic claim-and-consume; race-safe).
-3. Sentinel present but session started any other way (startup/resume/compact) → purge hook deletes sentinel silently. No auto-restore.
+2. User types `/clear` or `/compact` → SessionStart hook (matcher `clear|compact`) reads sentinel + summary → injects summary into new session → deletes sentinel (atomic claim-and-consume; race-safe).
+3. Sentinel present but session started any other way (startup/resume) → purge hook deletes sentinel silently. No auto-restore.
 4. RESTORE is a manual path for sessions where the hook did not fire (sentinel was purged, or user opened a fresh window and wants to resume on demand).
 
 ---
@@ -101,10 +101,10 @@ Print exactly this block as the final content of the turn:
 ✔ Summary saved: llms/context/session-summary.md
 ✔ Sentinel set:  llms/context/.pending-restore
 
-▶ NEXT STEP: Type /clear now.
+▶ NEXT STEP: Type /clear or /compact now.
   Next session auto-restores the summary.
 
-  Skipped /clear? Run /session-choreographer:restore
+  Skipped both? Run /session-choreographer:restore
   in the new session to re-inject manually.
 ═══════════════════════════════════════════════
 ```

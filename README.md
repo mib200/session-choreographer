@@ -42,10 +42,20 @@ Bare "wrap up" and bare "handoff" are intentionally excluded — they collide wi
 
 ## How auto-restore works
 
-1. "wrap up" → TRANSFER → writes `llms/context/session-summary.md` + `llms/context/.pending-restore` → prints `/clear` instruction.
-2. `/clear` → SessionStart hook (matcher `clear`) → atomically claims sentinel → injects summary → deletes sentinel.
-3. Session started via `--resume`, `--compact`, or fresh `startup` with sentinel present → purge hook deletes sentinel silently. No auto-restore.
+1. "wrap up" → TRANSFER → writes `llms/context/session-summary.md` + `llms/context/.pending-restore` → prints `/clear` or `/compact` instruction.
+2. `/clear` or `/compact` → SessionStart hook (matcher `clear|compact`) → atomically claims sentinel → injects summary → deletes sentinel.
+3. Session started via `--resume` or fresh `startup` with sentinel present → purge hook deletes sentinel silently. No auto-restore.
 4. Manual RESTORE available any time summary file exists.
+
+### Auto-restore trigger matrix
+
+| Session start trigger | Auto-restore? | Sentinel fate |
+|---|---|---|
+| `/clear` | ✅ Yes | Consumed |
+| `/compact` | ✅ Yes | Consumed |
+| Session resume (`--resume`) | ❌ No (intentional) | Purged |
+| Fresh startup | ❌ No (intentional) | Purged |
+| Manual `/session-choreographer:restore` | ✅ Yes (always) | Untouched |
 
 ## Files at runtime
 
@@ -69,7 +79,7 @@ The summary itself is worth committing — it's project documentation.
 - Hook injection cap: 10,000 chars. Summary over ~9,500 bytes gets truncated with a note. Claude warns you at approval time.
 - Requires `jq` or `python3` in PATH (hooks use one to parse the SessionStart JSON payload).
 - `/clear` is a Claude Code CLI built-in — the skill cannot invoke it. User must type it.
-- **Forgot to `/clear`?** The sentinel gets purged silently on the next non-`/clear` session start. Recover by running `/session-choreographer:restore` manually — the summary file is preserved.
+- **Forgot to `/clear` or `/compact`?** The sentinel gets purged silently on the next `--resume` or fresh startup. Recover by running `/session-choreographer:restore` manually — the summary file is preserved.
 - **Stale sentinel from crashed TRANSFER?** If TRANSFER wrote the sentinel but failed before writing the summary (rare), auto-restore on `/clear` will be a no-op. Clean up manually: `rm llms/context/.pending-restore`.
 
 ## Debugging

@@ -1,9 +1,9 @@
 {
-  "description": "session-choreographer: SessionStart auto-restore on /clear + purge stale sentinel on other session starts.",
+  "description": "session-choreographer: SessionStart auto-restore on /clear or /compact + purge stale sentinel on other session starts.",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "clear",
+        "matcher": "clear|compact",
         "hooks": [
           {
             "type": "command",
@@ -13,7 +13,7 @@
         ]
       },
       {
-        "matcher": "startup|resume|compact",
+        "matcher": "startup|resume",
         "hooks": [
           {
             "type": "command",
