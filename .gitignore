@@ -1,0 +1,9 @@
+llms/context/.pending-restore
+.DS_Store
+.env
+node_modules/
+.serena/
+graphify-out/
+code-review-graph/
+.worktrees/
+learn/

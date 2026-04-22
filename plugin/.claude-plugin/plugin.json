@@ -1,0 +1,11 @@
+{
+  "name": "session-choreographer",
+  "description": "Deliberate session-to-session continuity for Claude Code: structured wrap-up summaries, atomic auto-restore on /clear, and a purge-safe sentinel lifecycle.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Manish Kumar"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/mib200/session-choreographer",
+  "keywords": ["session", "handoff", "context", "continuity", "wrap-up", "restore"]
+}

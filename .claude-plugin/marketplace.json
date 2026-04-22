@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "mib200",
+  "version": "0.1.0",
+  "description": "Deliberate session-to-session continuity for Claude Code. Structured wrap-up summaries, atomic auto-restore on /clear, and a purge-safe sentinel lifecycle.",
+  "owner": {
+    "name": "Manish Kumar"
+  },
+  "plugins": [
+    {
+      "name": "session-choreographer",
+      "description": "Structured wrap-up summaries + atomic auto-restore on /clear. Say 'wrap up' to save context; /clear auto-injects it next session.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Manish Kumar"
+      },
+      "source": "./plugin",
+      "category": "productivity"
+    }
+  ]
+}

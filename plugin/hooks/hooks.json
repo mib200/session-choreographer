@@ -1,0 +1,27 @@
+{
+  "description": "session-choreographer: SessionStart auto-restore on /clear + purge stale sentinel on other session starts.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/session-choreographer/scripts/restore-on-clear.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/session-choreographer/scripts/purge-stale-sentinel.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
