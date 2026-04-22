@@ -1,96 +1,67 @@
 # Session Summary — session-choreographer
 
 **Project:** session-choreographer  
-**Timestamp:** 2026-04-22T08:35:49Z  
-**Branch:** main @ 03fc288  
-**Previous session ID:** n/a (compacted session)
+**Timestamp:** 2026-04-22T10:30:00Z  
+**Branch:** main @ 9673911  
+**Previous session:** compact-restored
 
 ---
 
 ## Completed
 
-- **Plugin port complete** — ported `sessions-smart-manager` from `~/.claude/` global scope to standalone GitHub-publishable plugin repo at `/Users/mk/Repositories/mib200/AI/claude/plugins/session-choreographer/`. Zero changes to `~/.claude`.
-  - `plugin/skills/session-choreographer/SKILL.md` — adapted (renamed slash commands, `${CLAUDE_PLUGIN_ROOT}` paths)
-  - `plugin/skills/session-choreographer/scripts/restore-on-clear.sh` — atomic mv claim, 9800-byte cap, jq+python3 fallback
-  - `plugin/skills/session-choreographer/scripts/purge-stale-sentinel.sh` — silent sentinel purge
-  - `plugin/skills/session-choreographer/templates/summary-template.md` — 8-section scaffold
-  - `plugin/.claude-plugin/plugin.json` — plugin manifest
-  - `plugin/hooks/hooks.json` — 2 SessionStart entries via `${CLAUDE_PLUGIN_ROOT}`
-  - `.claude-plugin/marketplace.json` — root-level single-plugin marketplace
-  - `README.md` — install, triggers, auto-restore lifecycle, limitations, debug
-  - `LICENSE` — MIT 2026 Manish Kumar
-  - `.gitignore` — sentinel, session-summary, DS_Store, .env, node_modules, .serena, graphify-out, code-review-graph, .worktrees
-
-- **Documentation generated** (`/autoresearch:learn --mode init`):
-  - `docs/project-overview-pdr.md` (55 lines) — problem, flows, key design decisions
-  - `docs/codebase-summary.md` (94 lines) — file inventory, component roles, runtime deps, data flow
-  - `docs/system-architecture.md` (161 lines) — 6 Mermaid diagrams: component graph, sentinel state machine, TRANSFER/RESTORE sequences, install architecture
-  - `docs/code-standards.md` (114 lines) — shell conventions, JSON/Markdown standards, naming table, anti-patterns
-  - `learn/260422-init-full/` — audit trail (summary.md, learn-results.tsv, scout-context.md)
-
-- **Knowledge graph built** (`/graphify --update`):
-  - `graphify-out/graph.html` — 91 nodes, 113 edges, 17 communities, interactive HTML
-  - `graphify-out/GRAPH_REPORT.md` — labeled communities, god nodes, surprising connections
-  - `graphify-out/graph.json` — persistent graph
-
-- **Git worktree** created at `.worktrees/dev/` (branch `dev`) for VSCode visibility
-
-- **Commits:**
-  - `4f0657b` — initial plugin implementation
-  - `03fc288` — documentation files added
+- `plugin/commands/transfer.md` — created `/session-choreographer:transfer` slash command (thin Skill wrapper)
+- `plugin/commands/restore.md` — created `/session-choreographer:restore` slash command (thin Skill wrapper)
+- `plugin/skills/session-choreographer/SKILL.md` — narrowed trigger table (bare "wrap up" removed), added non-triggers section, approval gate preserved, RESTORE size-check step added, /clear instruction block updated with fallback hint
+- `.claude-plugin/marketplace.json` — renamed marketplace `session-choreographer` → `mib200`; install command now `/plugin install session-choreographer@mib200`
+- `README.md` — updated install commands to `@mib200`, added "What does NOT trigger" section, added 2 Limitations entries (forgot /clear recovery, stale sentinel cleanup)
+- `plugin/skills/session-choreographer/scripts/restore-on-clear.sh` — added unconditional stderr success banner + acknowledgment injection instruction inside `<session-restore>` block
+- `docs/code-standards.md` — documented user-facing success banner exception to debug-only rule
+- `docs/codebase-summary.md` — updated restore-on-clear.sh role description (acknowledgment + stderr banner), line count corrected
+- `docs/project-overview-pdr.md` — added "Dual-channel restore confirmation" key design decision
+- `docs/system-architecture.md` — RESTORE (auto) sequence diagram updated: User/Terminal participant added, stderr banner + in-chat acknowledgment steps added
+- `restore-on-clear.sh` header comment fixed: "Stderr: silenced unless debug" → accurate description
 
 ---
 
 ## Current file state
 
-- **Modified:** _(none)_ — working tree clean
-- **Untracked:** `graphify-out/`, `learn/`, `.worktrees/` (all gitignored)
-- **Branch vs main:** on `main`, 3 commits ahead of initial
+Clean. All committed on `main`. No untracked files.
+
+Recent commits (newest first):
+- `9673911` Show session restored message on every auto-restore
+- `e39e5d2` Rename marketplace from session-choreographer to mib200
+- `6eeae6c` Enhance documentation: commands, SKILL.md triggers, README, docs refresh
 
 ---
 
 ## Pending TODOs
 
-- [ ] Set correct GitHub URL in `plugin/.claude-plugin/plugin.json` (`repository` field currently `https://github.com/mib200/session-choreographer` — verify/confirm before publishing)
-- [ ] Push to GitHub and publish: `git push origin main`
-- [ ] Consider running `shellcheck` on both hook scripts for lint validation
-- [ ] Test install end-to-end: `/plugin marketplace add <repo-url>` → `/plugin install session-choreographer@session-choreographer`
-- [ ] Verify auto-restore works: TRANSFER → `/clear` → confirm `<session-restore>` injection fires
-- [ ] Optionally commit `graphify-out/` or exclude via `.gitignore` (currently gitignored)
+- [ ] Push to GitHub (`gh repo create mib200/session-choreographer --public --source=. --remote=origin --push` — requires gh auth / remote not yet set)
+- [ ] `/autoresearch:learn` doc update not yet pushed
 
 ---
 
 ## Open bugs / concerns
 
-- `graphify-out/cost.json` shows 0 tokens for both runs — cost tracking not recording actual subagent tokens (cosmetic; graph data is correct)
-- `code-review-graph` MCP returns empty communities/flows — parser doesn't handle shell+Markdown repos; graphify is the correct tool for this repo
-- `.worktrees/dev/` branch `dev` created for VSCode — diverges from `main`; no commits on it, safe to delete or leave
+- Worktree at `.worktrees/dev` exists (branch at old state, 2 commits). May be stale — verify or remove with `git worktree remove .worktrees/dev`
+- Claude may not always follow the acknowledgment instruction in `<session-restore>` — stderr banner is the reliable fallback
 
 ---
 
 ## Key decisions
 
-| # | Decision | Rationale |
-|---|----------|-----------|
-| 1 | Zero changes to `~/.claude/` | User hard constraint — global skill stays intact |
-| 2 | `${CLAUDE_PLUGIN_ROOT}` in hook commands | Absolute paths break on other machines; variable resolves portably on install |
-| 3 | Single-plugin marketplace (root `.claude-plugin/marketplace.json` → `./plugin`) | Standard Claude Code plugin repo layout |
-| 4 | Rename `SSMGR_DEBUG` → `SCHOREO_DEBUG` | Matches new plugin name; old var removed |
-| 5 | Keep sentinel as presence-only (key=value content informational) | Hook only checks file exists; content overhead unnecessary |
-| 6 | docs/ generated via autoresearch:learn (not hand-written) | Repeatable, validates against codebase reality, produces Mermaid diagrams automatically |
+| Decision | Rationale |
+|----------|-----------|
+| Marketplace name = `mib200` | Avoid redundant `session-choreographer@session-choreographer`; scales for future plugins (`foo@mib200`) |
+| Slash commands are thin Skill wrappers | Single source of truth in SKILL.md; both natural-language and slash paths converge |
+| Narrow triggers (no bare "wrap up") | Avoids false positives on common coding speech |
+| Approval gate preserved | Writing wrong context is worse than no context |
+| Dual-channel restore confirmation | Stderr banner deterministic; in-chat acknowledgment instruction-driven |
 
 ---
 
 ## Recap suggestions
 
-- Next session: push to GitHub, test install flow end-to-end
-- Optionally run `shellcheck plugin/skills/session-choreographer/scripts/*.sh` before publishing
-- Consider adding `docs/` section to README pointing readers to generated docs
-- `.worktrees/dev/` can be deleted: `git worktree remove .worktrees/dev`
-- When publishing, update `plugin/.claude-plugin/plugin.json` `repository` field if URL differs
-
----
-
-## Open plan files
-
-- `/Users/mk/.claude/plans/can-we-trasnfer-the-synthetic-salamander.md` — COMPLETED (port plan + autoresearch:learn plan, both executed)
+- Push to GitHub first (`gh repo create mib200/session-choreographer --public --source=. --remote=origin --push`)
+- Test end-to-end: TRANSFER → `/clear` → verify stderr banner + chat acknowledgment
+- Consider `/autoresearch:ship` to create PR after push
